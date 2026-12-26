@@ -152,13 +152,19 @@ def cmd_query(args):
     root_dir = Path(args.dir).resolve()
     # Fast delta sync first (<10ms)
     graph = run_pipeline(root_dir, force=False, verbose=False)
-    res = graph.query(args.query)
-    if getattr(args, "visual", False):
+    fmt = getattr(args, "format", "default")
+    depth = getattr(args, "depth", 1)
+    if fmt == "ai":
+        print(Generator.format_ai_graph(graph.get_subgraph(args.query, depth=depth)))
+    elif fmt == "mermaid":
+        print(Generator.format_mermaid(graph.get_subgraph(args.query, depth=depth)))
+    elif getattr(args, "visual", False):
         from reducetoken.tui import GraphVisualizer
+        res = graph.query(args.query)
         print(GraphVisualizer.draw_subgraph(res))
     else:
-        dsl_output = Generator.format_agent_dsl(res)
-        print(dsl_output)
+        res = graph.query(args.query)
+        print(Generator.format_agent_dsl(res))
 
 
 def cmd_ui(args):
@@ -168,11 +174,17 @@ def cmd_ui(args):
 
 
 def cmd_tree(args):
-    from reducetoken.tui import GraphVisualizer
     root_dir = Path(args.dir).resolve()
     graph = run_pipeline(root_dir, force=False, verbose=False)
     filter_dir = getattr(args, "filter", None)
-    print(GraphVisualizer.draw_dependency_tree(graph, filter_dir=filter_dir))
+    fmt = getattr(args, "format", "default")
+    if fmt == "ai":
+        print(Generator.format_ai_graph(graph.get_repo_subgraph(filter_dir=filter_dir)))
+    elif fmt == "mermaid":
+        print(Generator.format_mermaid(graph.get_repo_subgraph(filter_dir=filter_dir)))
+    else:
+        from reducetoken.tui import GraphVisualizer
+        print(GraphVisualizer.draw_dependency_tree(graph, filter_dir=filter_dir))
 
 
 def cmd_doctor(args):
@@ -332,9 +344,9 @@ USAGE:
 EXPLORATION & VISUALIZATION:
   rt ui                       Interactive Terminal UI with 60fps cursor navigation
   rt web (or rt html)         Open interactive HTML5 Canvas Web Graph in browser
-  rt tree [filter]            Display repository dependency tree in ASCII
+  rt tree [filter] [--format] Display repository dependency tree (ascii|ai|mermaid)
   rt overview                 Print high-level Architecture Map & God Nodes
-  rt query <symbol>           Query exact subgraph (callers, deps, definitions)
+  rt query <symbol> [options] Query exact subgraph (--visual, --depth, --format)
   rt graph <symbol>           Render visual ASCII dependency box graph for a symbol
 
 MEMORY & CONTEXT OPTIMIZATION:
@@ -379,7 +391,16 @@ EXAMPLES:
 COMMAND_DETAILS = {
     "ui": """
 Command: rt ui (or rt dashboard)
-Launch the interactive Terminal UI with 60fps flicker-free keyboard navigation.
+Launch the interactive Terminal UI with flicker-free keyboard navigation.
+Menu:
+  [1] Open Web Graph in Browser
+  [2] Search & Subgraph Explorer (Visual Box / AI Graph / Mermaid)
+  [3] Visual Dependency Tree
+  [4] Architecture Map & God Nodes
+  [5] Session Memory & Decisions
+  [6] Update / Sync Graph (Incremental)
+  [7] Clean Cache & Rebuild (Full)
+  [8] System Diagnostics & Doctor
 Keys:
   ↑ / ↓         Navigate menu options
   Enter / 1-8   Execute selected option
@@ -389,18 +410,22 @@ Keys:
 Command: rt web (or rt html)
 Generate and open the self-contained interactive Web Graph in Google Chrome (or default browser).
 Features:
-  - Folder enclosure clustering (bounding boxes by directory)
-  - Interactive canvas physics with anti-collision clearance halos
+  - 2D shelf folder packing & collapsible folder super-nodes
+  - Bezier curved dependency edges & on-demand physics auto-sleep
+  - Search cycling, zoom controls, and XSS-safe symbol inspector sidebar
   - Keyboard shortcuts: Esc, /, Space, r, c, i, g, ?
 """,
     "query": """
 Command: rt query <symbol_or_keyword>
 Search the Code Knowledge Graph for a symbol, function, class, or file.
 Options:
-  --visual, -v  Render visual ASCII dependency box diagram instead of compact DSL.
+  --visual, -v          Render visual ASCII dependency box diagram instead of compact DSL.
+  --depth <n>           Subgraph traversal depth (used with --format ai|mermaid, default: 1).
+  --format <fmt>        Output format: default | ai | mermaid.
 Example:
   rt query calculate_sum
-  rt query reducetoken/cli.py
+  rt query cli.py --depth 2 --format ai
+  rt query cli.py --depth 2 --format mermaid
 """,
     "graph": """
 Command: rt graph <symbol_or_file>
@@ -410,10 +435,13 @@ Example:
 """,
     "tree": """
 Command: rt tree [filter]
-Draw the project dependency tree in ASCII text.
+Draw the project dependency tree in ASCII, AI graph, or Mermaid format.
+Options:
+  --format <fmt>        Output format: default | ai | mermaid.
 Example:
   rt tree
   rt tree parsers
+  rt tree --format mermaid
 """,
     "adapters": """
 Command: rt adapters [action] [names...] (alias: rt agents)
@@ -622,6 +650,8 @@ def main():
     p_query = subparsers.add_parser("query", help="Query graph for a symbol, function, class, or file")
     p_query.add_argument("query", help="Symbol or keyword to search")
     p_query.add_argument("--visual", "-v", action="store_true", help="Draw ASCII visual box graph instead of compact DSL")
+    p_query.add_argument("--depth", type=int, default=1, help="Subgraph traversal depth (used with --format ai|mermaid)")
+    p_query.add_argument("--format", choices=["default", "ai", "mermaid"], default="default", help="Output format")
 
     # graph (alias for query --visual)
     p_graph = subparsers.add_parser("graph", help="Draw ASCII visual dependency graph for a symbol or file")
@@ -630,6 +660,7 @@ def main():
     # tree
     p_tree = subparsers.add_parser("tree", help="Draw ASCII visual dependency tree of the repository")
     p_tree.add_argument("filter", nargs="?", default=None, help="Optional directory name filter")
+    p_tree.add_argument("--format", choices=["default", "ai", "mermaid"], default="default", help="Output format")
 
     # web / html
     subparsers.add_parser("web", help="Generate and open interactive Web Graph in browser")

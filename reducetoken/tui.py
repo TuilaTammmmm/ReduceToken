@@ -103,15 +103,19 @@ class GraphVisualizer:
         term_width = min(shutil.get_terminal_size((80, 24)).columns, 88)
 
         # 1. Target Node Box
-        lines.append(f"{C.CYAN}┌" + "─" * (term_width - 2) + f"┐{C.RESET}")
+        inner_width = max(20, term_width - 2)
+        lines.append(f"{C.CYAN}┌" + "─" * inner_width + f"┐{C.RESET}")
         title = f" TARGET FILE: {target} "
-        lines.append(f"{C.CYAN}│{C.BOLD}{C.WHITE}{title.center(term_width - 2)}{C.RESET}{C.CYAN}│{C.RESET}")
+        if len(title) > inner_width:
+            keep = max(8, inner_width - 18)
+            title = f" TARGET FILE: ...{target[-keep:]} "
+        lines.append(f"{C.CYAN}│{C.BOLD}{C.WHITE}{title.center(inner_width)}{C.RESET}{C.CYAN}│{C.RESET}")
 
         if summary:
             sum_str = f"\"{summary}\""
-            if len(sum_str) > term_width - 6:
-                sum_str = sum_str[: term_width - 9] + "..."
-            lines.append(f"{C.CYAN}│{C.DIM}{C.YELLOW}{sum_str.center(term_width - 2)}{C.RESET}{C.CYAN}│{C.RESET}")
+            if len(sum_str) > inner_width - 2:
+                sum_str = sum_str[: inner_width - 5] + "..."
+            lines.append(f"{C.CYAN}│{C.DIM}{C.YELLOW}{sum_str.center(inner_width)}{C.RESET}{C.CYAN}│{C.RESET}")
 
         if matched_symbols:
             sym_items = []
@@ -121,16 +125,18 @@ class GraphVisualizer:
                 line = s.get("line", 1)
                 sym_items.append(f"{name} ({kind}:L{line})")
             sym_line = "Matched: " + ", ".join(sym_items)
-            if len(sym_line) > term_width - 6:
-                sym_line = sym_line[: term_width - 9] + "..."
-            lines.append(f"{C.CYAN}│ {C.GREEN}{sym_line.ljust(term_width - 4)}{C.RESET} {C.CYAN}│{C.RESET}")
+            if len(sym_line) > inner_width - 2:
+                sym_line = sym_line[: inner_width - 5] + "..."
+            lines.append(f"{C.CYAN}│ {C.GREEN}{sym_line.ljust(inner_width - 2)}{C.RESET} {C.CYAN}│{C.RESET}")
 
-        lines.append(f"{C.CYAN}└" + "─" * (term_width - 2) + f"┘{C.RESET}")
+        lines.append(f"{C.CYAN}└" + "─" * inner_width + f"┘{C.RESET}")
 
         # 2. Callers / Inward Flow
         lines.append(f"          {C.GREEN}▲{C.RESET}")
         lines.append(f"          {C.GREEN}│ (imported & called by){C.RESET}")
-        lines.append(f"{C.GREEN}┌─ INCOMING CALLERS ({len(dependents)}) " + "─" * (term_width - 25) + f"┐{C.RESET}")
+        caller_hdr = f"─ INCOMING CALLERS ({len(dependents)}) "
+        caller_fill = "─" * max(1, inner_width - len(caller_hdr))
+        lines.append(f"{C.GREEN}┌{caller_hdr}{caller_fill}┐{C.RESET}")
         if dependents:
             for dep in sorted(dependents)[:8]:
                 lines.append(f"{C.GREEN}│{C.RESET}  ├── 📄 {dep}")
@@ -138,12 +144,14 @@ class GraphVisualizer:
                 lines.append(f"{C.GREEN}│{C.RESET}  └── {C.DIM}... and {len(dependents) - 8} more callers{C.RESET}")
         else:
             lines.append(f"{C.GREEN}│{C.RESET}  └── {C.DIM}(No incoming callers — Entry point / Root module){C.RESET}")
-        lines.append(f"{C.GREEN}└" + "─" * (term_width - 2) + f"┘{C.RESET}")
+        lines.append(f"{C.GREEN}└" + "─" * inner_width + f"┘{C.RESET}")
 
         # 3. Dependencies / Outward Flow
         lines.append(f"          {C.MAGENTA}│{C.RESET}")
         lines.append(f"          {C.MAGENTA}▼ (requires / imports){C.RESET}")
-        lines.append(f"{C.MAGENTA}┌─ OUTGOING DEPENDENCIES ({len(dependencies)}) " + "─" * (term_width - 29) + f"┐{C.RESET}")
+        dep_hdr = f"─ OUTGOING DEPENDENCIES ({len(dependencies)}) "
+        dep_fill = "─" * max(1, inner_width - len(dep_hdr))
+        lines.append(f"{C.MAGENTA}┌{dep_hdr}{dep_fill}┐{C.RESET}")
         if dependencies:
             for dep in sorted(dependencies)[:8]:
                 lines.append(f"{C.MAGENTA}│{C.RESET}  ├── 📦 {dep}")
@@ -151,7 +159,7 @@ class GraphVisualizer:
                 lines.append(f"{C.MAGENTA}│{C.RESET}  └── {C.DIM}... and {len(dependencies) - 8} more modules{C.RESET}")
         else:
             lines.append(f"{C.MAGENTA}│{C.RESET}  └── {C.DIM}(Zero internal dependencies — Standalone module){C.RESET}")
-        lines.append(f"{C.MAGENTA}└" + "─" * (term_width - 2) + f"┘{C.RESET}")
+        lines.append(f"{C.MAGENTA}└" + "─" * inner_width + f"┘{C.RESET}")
 
         # 4. Key Symbols Inside Target File (All symbols displayed without truncation)
         if symbols_in_target:
@@ -186,6 +194,7 @@ class GraphVisualizer:
         lines.append(f"{C.BOLD}{C.CYAN}📦 Project Knowledge Graph Dependency Tree{C.RESET}")
         lines.append(f"{C.DIM}" + "─" * (term_width - 2) + f"{C.RESET}")
 
+        god_files = {g["file"] for g in graph.get_god_nodes(top_k=8)}
         total_folders = len(folder_groups)
         for f_idx, (folder, files) in enumerate(folder_groups.items()):
             is_last_folder = (f_idx == total_folders - 1)
@@ -200,9 +209,10 @@ class GraphVisualizer:
                 symbols_count = len(graph.file_symbols.get(f_path, []))
                 deps = graph.file_dependencies.get(f_path, set())
                 callers = graph.file_dependents.get(f_path, set())
+                god_mark = f"{C.YELLOW}★ {C.RESET}" if f_path in god_files else ""
 
                 lines.append(
-                    f"{child_indent}{C.CYAN}{file_prefix}📄 {Path(f_path).name}{C.RESET} "
+                    f"{child_indent}{C.CYAN}{file_prefix}{god_mark}📄 {Path(f_path).name}{C.RESET} "
                     f"{C.DIM}({symbols_count} syms){C.RESET}"
                 )
 
@@ -251,15 +261,18 @@ class GraphVisualizer:
             lines.append(f"{C.DIM}  (Central hubs with highest blast radius if modified){C.RESET}")
             max_score = max((g["score"] for g in god_nodes), default=1)
             bar_width = 16
+            name_width = min(max((len(g["file"]) for g in god_nodes), default=24), max(24, term_width - 46))
 
             for idx, g in enumerate(god_nodes, 1):
                 filled = int((g["score"] / max_score) * bar_width) if max_score > 0 else 0
                 bar = f"{C.YELLOW}" + "█" * filled + f"{C.DIM}" + "░" * (bar_width - filled) + f"{C.RESET}"
                 fname = g["file"]
+                if len(fname) > name_width:
+                    fname = "..." + fname[-(name_width - 3):]
                 role = g["role"]
                 in_d = g["in_degree"]
                 out_d = g["out_degree"]
-                lines.append(f"  {idx}. {fname:36} {bar} [{role} | In:{in_d}, Out:{out_d}]")
+                lines.append(f"  {idx}. {fname:{name_width}} {bar} [{role} | In:{in_d}, Out:{out_d}]")
 
         # Entry points
         eps = stats.get("entry_points", [])
@@ -323,9 +336,9 @@ class TerminalUI:
     """Interactive OpenCode-style Terminal Dashboard for ReduceToken."""
 
     MENU_ITEMS = [
-        ("1", "Search & Subgraph Explorer"),
-        ("2", "Visual Dependency Tree"),
-        ("3", "Open Web Graph in Browser"),
+        ("1", "Open Web Graph in Browser"),
+        ("2", "Search & Subgraph Explorer"),
+        ("3", "Visual Dependency Tree"),
         ("4", "Architecture Map & God Nodes"),
         ("5", "Session Memory & Decisions"),
         ("6", "Update / Sync Graph (Incremental)"),
@@ -383,7 +396,7 @@ class TerminalUI:
             f"Memory: {C.BOLD}{decisions_cnt} decisions{C.RESET} ]"
         )
         lines.append(info_bar + "\033[K\n")
-        lines.append(f"{C.DIM}Use [↑/↓] or [1-7] to navigate, [Enter] to select, [q] to exit:{C.RESET}\033[K\n")
+        lines.append(f"{C.DIM}Use [↑/↓] or [1-8] to navigate, [Enter] to select, [q] to exit:{C.RESET}\033[K\n")
 
         for idx, (key, label) in enumerate(self.MENU_ITEMS):
             is_selected = (idx == self.selected_idx)
@@ -420,7 +433,7 @@ class TerminalUI:
 
                 if not is_interactive:
                     try:
-                        choice = input("Enter choice (1-7, q): ").strip().lower()
+                        choice = input("Enter choice (1-8, q): ").strip().lower()
                     except (EOFError, KeyboardInterrupt):
                         break
                     self._dispatch_choice(choice)
@@ -461,11 +474,11 @@ class TerminalUI:
 
     def _dispatch_choice(self, key: str):
         if key == "1":
-            self._handle_query()
-        elif key == "2":
-            self._handle_tree()
-        elif key == "3":
             self._handle_web()
+        elif key == "2":
+            self._handle_query()
+        elif key == "3":
+            self._handle_tree()
         elif key == "4":
             self._handle_architecture()
         elif key == "5":
@@ -493,14 +506,20 @@ class TerminalUI:
 
         try:
             q = input("Search query: ").strip()
+            if not q:
+                return
+            fmt = input("Format [Enter=Visual Box, a=AI Graph (2-hop), m=Mermaid]: ").strip().lower()
         except (EOFError, KeyboardInterrupt):
             return
 
-        if not q:
-            return
-
-        res = self.graph.query(q)
-        print("\n" + GraphVisualizer.draw_subgraph(res))
+        from reducetoken.generator import Generator
+        if fmt == "a":
+            print("\n" + Generator.format_ai_graph(self.graph.get_subgraph(q, depth=2)))
+        elif fmt == "m":
+            print("\n" + Generator.format_mermaid(self.graph.get_subgraph(q, depth=2)))
+        else:
+            res = self.graph.query(q)
+            print("\n" + GraphVisualizer.draw_subgraph(res))
         print()
         input(f"{C.DIM}Press Enter to return...{C.RESET}")
 

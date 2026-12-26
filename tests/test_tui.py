@@ -30,6 +30,22 @@ class TestTuiAndVisualizer(unittest.TestCase):
             self.assertIn("INCOMING CALLERS", output)
             self.assertIn("OUTGOING DEPENDENCIES", output)
 
+            # Verify right border alignment with >=10 dependents and a long file path
+            long_res = {
+                "query": "x",
+                "target_file": "very/deeply/nested/module/folder/with/a/really_long_filename_for_testing_alignment.py",
+                "matched_symbols": [],
+                "dependents": [f"caller_{i}.py" for i in range(12)],
+                "dependencies": [f"dep_{i}.py" for i in range(11)],
+                "symbols_in_target": [],
+                "summary": "A summary",
+            }
+            long_output = GraphVisualizer.draw_subgraph(long_res)
+            box_lines = [ln for ln in long_output.splitlines() if ln.startswith("┌") or ln.startswith("└")]
+            self.assertTrue(len(box_lines) >= 6)
+            widths = {len(ln) for ln in box_lines}
+            self.assertEqual(len(widths), 1)
+
     def test_draw_dependency_tree(self):
         with tempfile.TemporaryDirectory() as tmp_dir:
             tmp_path = Path(tmp_dir)
@@ -66,6 +82,19 @@ class TestTuiAndVisualizer(unittest.TestCase):
             doc_output = GraphVisualizer.draw_doctor(tmp_path, graph)
             self.assertIn("REDUCETOKEN SYSTEM DIAGNOSTICS", doc_output)
             self.assertIn("Graph & Cache Integrity", doc_output)
+
+    def test_full_terminal_menu(self):
+        from reducetoken.tui import TerminalUI
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            (tmp_path / "app.py").write_text("def main(): pass\n", encoding="utf-8")
+            ui = TerminalUI(tmp_path)
+            keys = [k for k, _ in ui.MENU_ITEMS]
+            self.assertEqual(keys, ["1", "2", "3", "4", "5", "6", "7", "8", "q"])
+            dash = ui.build_dashboard_str()
+            self.assertIn("[1-8]", dash)
+            self.assertIn("System Diagnostics & Doctor", dash)
+            self.assertIn("Session Memory & Decisions", dash)
 
 
 if __name__ == "__main__":

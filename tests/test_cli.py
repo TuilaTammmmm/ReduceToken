@@ -7,6 +7,7 @@ from pathlib import Path
 
 from reducetoken.cli import main
 from reducetoken.memory import SessionMemoryManager
+from reducetoken.mcp_server import McpServer
 
 
 class TestCliCommands(unittest.TestCase):
@@ -70,6 +71,49 @@ class TestCliCommands(unittest.TestCase):
             # Compact
             ret_c = subprocess.run([sys.executable, "-m", "reducetoken.cli", "--dir", str(tmp), "compact"], capture_output=True, text=True)
             self.assertEqual(ret_c.returncode, 0)
+
+    def test_cli_and_mcp_ai_mermaid_formats(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            (tmp / "b.py").write_text("def helper(): return 1\n", encoding="utf-8")
+            (tmp / "a.py").write_text("import b\ndef entry(): return b.helper()\n", encoding="utf-8")
+
+            ret_init = subprocess.run([sys.executable, "-m", "reducetoken.cli", "--dir", str(tmp), "init", "--clean"], capture_output=True, text=True)
+            self.assertEqual(ret_init.returncode, 0)
+
+            ret_ai = subprocess.run(
+                [sys.executable, "-m", "reducetoken.cli", "--dir", str(tmp), "query", "entry", "--depth", "2", "--format", "ai"],
+                capture_output=True, text=True
+            )
+            self.assertEqual(ret_ai.returncode, 0)
+            self.assertIn("ROOT: a.py", ret_ai.stdout)
+            self.assertIn("n0->n1", ret_ai.stdout)
+            self.assertNotIn("\033", ret_ai.stdout)
+
+            ret_mmd = subprocess.run(
+                [sys.executable, "-m", "reducetoken.cli", "--dir", str(tmp), "query", "entry", "--format", "mermaid"],
+                capture_output=True, text=True
+            )
+            self.assertEqual(ret_mmd.returncode, 0)
+            self.assertIn("graph LR", ret_mmd.stdout)
+
+            ret_tree_ai = subprocess.run(
+                [sys.executable, "-m", "reducetoken.cli", "--dir", str(tmp), "tree", "--format", "ai"],
+                capture_output=True, text=True
+            )
+            self.assertEqual(ret_tree_ai.returncode, 0)
+            self.assertIn("NODES:", ret_tree_ai.stdout)
+
+            mcp = McpServer(tmp)
+            resp = mcp.handle_request({
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {"name": "query_code_graph", "arguments": {"query": "entry", "depth": 2, "format": "ai"}}
+            })
+            text = resp["result"]["content"][0]["text"]
+            self.assertIn("ROOT: a.py", text)
+            self.assertIn("n0->n1", text)
 
 
 if __name__ == "__main__":

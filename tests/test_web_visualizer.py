@@ -76,6 +76,48 @@ class TestWebVisualizerAndGodNodes(unittest.TestCase):
             self.assertIn("layoutFolderNodes", content)
             self.assertIn("findFolderAt", content)
             self.assertIn("draggedFolder", content)
+            self.assertIn("scheduleRender", content)
+            self.assertIn("drawEdgeCurve", content)
+            self.assertIn("escapeHtml", content)
+            self.assertIn("collapsedFolders", content)
+            self.assertIn("relayoutGraph", content)
+            self.assertIn("computeFlowLayout", content)
+            self.assertIn('layoutMode = "flow"', content)
+            self.assertIn("getFocusSet", content)
+            self.assertIn("edgeDeclutter", content)
+            self.assertIn("findDependencyPath", content)
+            self.assertIn("drawMinimap", content)
+            self.assertIn("exportPNG", content)
+            self.assertIn("exportSVG", content)
+            self.assertIn("exportMermaid", content)
+            self.assertIn("control-panel", content)
+            self.assertIn("toggleControlPanel", content)
+            self.assertIn("side-focus-1", content)
+            self.assertIn("getReachableMap", content)
+            self.assertIn("#graph-canvas {", content)
+            # Ensure DOM const refs are initialized before first resetCamera() call (avoid JS TDZ ReferenceError)
+            self.assertLess(content.index("const sidebarEl ="), content.index("resetCamera();"))
+            self.assertLess(content.index("addEventListener('mousedown'"), content.index("initLanguageOptions();"))
+
+    def test_safe_html_escaping_for_script_tag(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            graph = CodeGraph(tmp_path)
+            analysis = FileAnalysis(
+                file_path="xss.py",
+                language="python",
+                summary="Contains </script><script>alert(1)</script>",
+                symbols=[SymbolInfo(name="fn<T>", kind="function", line=1, doc="<b>doc</b>")],
+                exports=["fn<T>"]
+            )
+            graph.add_analysis("xss.py", analysis)
+            graph.build()
+
+            out_html = tmp_path / "graph.html"
+            generate_web_graph_html(graph, out_html)
+            content = out_html.read_text(encoding="utf-8")
+            self.assertNotIn("</script><script>alert(1)</script>", content)
+            self.assertIn("<\\/script>", content)
 
 
 if __name__ == "__main__":

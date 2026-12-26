@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
-from typing import Dict, List, Set, Any, Optional
-from collections import defaultdict
+from typing import Dict, List, Set, Any, Optional, Tuple
+from collections import defaultdict, deque
 from reducetoken.parsers import FileAnalysis
 
 
@@ -187,6 +187,100 @@ class CodeGraph:
             "symbols_in_target": symbols_in_file,
             "summary": analysis.summary if analysis else "",
             "exports": analysis.exports if analysis else []
+        }
+
+    def _build_node_entry(self, file_path: str, hop: int, target_file: Optional[str], god_files: Set[str]) -> Dict[str, Any]:
+        """Build a compact node metadata dict for subgraph output."""
+        roles: List[str] = []
+        if file_path == target_file:
+            roles.append("ROOT")
+        if file_path in god_files:
+            roles.append("GOD")
+        if not self.file_dependents.get(file_path) and self.file_dependencies.get(file_path):
+            roles.append("ENTRY")
+        return {
+            "file": file_path,
+            "role": "|".join(roles),
+            "hop": hop,
+            "symbols": self.file_symbols.get(file_path, [])
+        }
+
+    def get_subgraph(self, query_str: str, depth: int = 1) -> Dict[str, Any]:
+        """Traverse up to `depth` hops in both directions from the matched target file."""
+        base = self.query(query_str)
+        target_file = base.get("target_file")
+        max_depth = max(1, depth)
+        if not target_file:
+            return {
+                "query": query_str,
+                "target_file": None,
+                "depth": max_depth,
+                "nodes": [],
+                "edges": [],
+                "matched_files": base.get("matched_files", [])
+            }
+
+        visited_hop: Dict[str, int] = {target_file: 0}
+        queue: deque[Tuple[str, int]] = deque([(target_file, 0)])
+        while queue:
+            curr, hop = queue.popleft()
+            if hop >= max_depth:
+                continue
+            neighbors = sorted(self.file_dependencies.get(curr, set()) | self.file_dependents.get(curr, set()))
+            for nb in neighbors:
+                if nb not in visited_hop:
+                    visited_hop[nb] = hop + 1
+                    queue.append((nb, hop + 1))
+
+        god_files = {g["file"] for g in self.get_god_nodes(top_k=6)}
+        ordered_files = sorted(visited_hop.keys(), key=lambda f: (visited_hop[f], f))
+        nodes = [self._build_node_entry(f, visited_hop[f], target_file, god_files) for f in ordered_files]
+
+        node_set = set(visited_hop.keys())
+        edges: List[Tuple[str, str]] = []
+        for src in ordered_files:
+            for dst in sorted(self.file_dependencies.get(src, set())):
+                if dst in node_set:
+                    edges.append((src, dst))
+
+        return {
+            "query": query_str,
+            "target_file": target_file,
+            "depth": max_depth,
+            "nodes": nodes,
+            "edges": edges,
+            "matched_files": base.get("matched_files", [])
+        }
+
+    def get_repo_subgraph(self, filter_dir: Optional[str] = None) -> Dict[str, Any]:
+        """Return full or directory-filtered connected graph in the same subgraph structure."""
+        selected = [
+            f for f in sorted(self.all_files)
+            if (not filter_dir or filter_dir.lower() in f.lower())
+            and (self.file_dependencies.get(f) or self.file_dependents.get(f))
+        ]
+        if not selected:
+            selected = [
+                f for f in sorted(self.all_files)
+                if not filter_dir or filter_dir.lower() in f.lower()
+            ]
+        selected_set = set(selected)
+        god_nodes = self.get_god_nodes(top_k=6)
+        god_files = {g["file"] for g in god_nodes}
+        top_target = next((g["file"] for g in god_nodes if g["file"] in selected_set), selected[0] if selected else None)
+        nodes = [self._build_node_entry(f, 0, None, god_files) for f in selected]
+        edges: List[Tuple[str, str]] = []
+        for src in selected:
+            for dst in sorted(self.file_dependencies.get(src, set())):
+                if dst in selected_set:
+                    edges.append((src, dst))
+        return {
+            "query": filter_dir or "*",
+            "target_file": top_target,
+            "depth": 0,
+            "nodes": nodes,
+            "edges": edges,
+            "matched_files": selected[:5]
         }
 
     def get_god_nodes(self, top_k: int = 6) -> List[Dict[str, Any]]:

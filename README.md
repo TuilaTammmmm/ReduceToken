@@ -43,7 +43,7 @@ Detected AI environments on your system:
   [A] Install for ALL agents (Recommended)
   [Q] Cancel
 ```
-*(Tip: You can pass `rt install --global` to automatically configure all detected agents without prompting).*
+*(Tip: You can pass `rt install --global` to configure `~/.reducetoken/` and sync only the AI agents actually detected on your machine — no folders are created for uninstalled tools).*
 
 ---
 
@@ -107,19 +107,20 @@ rt adapters sync                    # Synchronize all enabled platforms now
 
 ### 1. Interactive Web Graph (`rt web` / `rt html`)
 Launch a high-performance, standalone HTML5 Canvas visualizer in your browser with zero external dependencies:
-* **📁 Folder Enclosure Clustering**: Files are neatly organized into structured, collision-free grid layouts inside dashed folder regions.
+* **📁 2D Shelf Folder Packing & Collapsible Super-Nodes**: Files are neatly packed into collision-free folder enclosures that can be collapsed/expanded into folder super-nodes.
 * **✋ Drag Entire Folders**: Grab the header badge (`📁 folder/ (N files)  ⠿`) or inside the folder box to move whole directories across the canvas. Zero drift, zero inter-folder spring pulling.
+* **⚡ On-Demand Rendering & Physics Auto-Sleep**: Smooth Bezier curved edges and automatic physics sleep when idle for zero background CPU usage.
 * **🛡️ Node Clearance Buffer**: Adjust the *Node Space* slider (30px–240px) to set an invisible protective clearance halo around nodes.
 * **🎨 Dynamic Language Palette**: Color-coded nodes for Python, JavaScript, TypeScript, Rust, Go, HTML, CSS, Markdown, JSON, YAML, etc.
 * **★ God Nodes & Chokepoints**: Instantly spot foundational core modules with glowing orange halos.
-* **📑 Symbol Definition Sidebar**: Click any node to inspect docstrings, callers, dependencies, and defined symbols `[Lxx]`. Scrolling the sidebar never zooms the canvas graph.
+* **📑 XSS-Safe Symbol Sidebar, Search Cycling & Zoom Controls**: Click any node to inspect docstrings, callers, dependencies, and defined symbols `[Lxx]`, cycle search matches, and zoom smoothly.
 * **⌨ Keyboard Shortcuts**: `Esc` (Close panels), `/` or `f` (Search), `Space` (Pause/Resume physics), `r` (Reset camera), `c` (Toggle folders), `i` (Toggle isolated files), `?` (Shortcut modal).
 
 ### 2. Interactive Terminal UI (`rt` / `rt ui`)
 OpenCode-style cursor-controlled dashboard in your terminal:
-* Arrow keys (`↑/↓` or `j/k`) with 60fps cursor rendering.
-* Numeric shortcuts (`1-7`, `0` to quit).
-* Subgraph query, Visual ASCII Box graph, System Doctor, and Memory Management.
+* Arrow keys (`↑/↓` or `j/k`) with flicker-free ANSI in-place rendering.
+* Numeric shortcuts (`1-8`, `q` to quit).
+* Full feature suite: Web Graph, Subgraph Explorer (Visual Box / AI Graph / Mermaid), Dependency Tree, Architecture & God Nodes, Session Memory, Incremental Sync, Clean Rebuild, and System Doctor.
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
@@ -127,15 +128,16 @@ OpenCode-style cursor-controlled dashboard in your terminal:
 └──────────────────────────────────────────────────────────────────────────────────────┘
  [ Files: 45 | Symbols: 201 | God Nodes: 7 | Memory: 9 decisions ]
 
-Use [↑/↓] or [1-7] to navigate, [Enter] to select, [q] to exit:
+Use [↑/↓] or [1-8] to navigate, [Enter] to select, [q] to exit:
 
-❯ [1]  Search & Draw Subgraph      (Interactive file / symbol query)
-  [2]  Visual Dependency Tree      (Full project hierarchical dependency tree)
-  [3]  Open Interactive Web Graph  (Standalone HTML5 Canvas in browser)
-  [4]  Architecture & God Nodes    (Chokepoint modules & entry points)
-  [5]  Session Memory & Decisions  (View conventions & architectural agreements)
-  [6]  System Doctor & AI Plugins  (Integrity check & AI agent statuses)
-  [7]  Clean Cache & Rebuild       (Wipe cache and re-index whole repo)
+❯ [1]  Open Web Graph in Browser
+  [2]  Search & Subgraph Explorer
+  [3]  Visual Dependency Tree
+  [4]  Architecture Map & God Nodes
+  [5]  Session Memory & Decisions
+  [6]  Update / Sync Graph (Incremental)
+  [7]  Clean Cache & Rebuild (Full)
+  [8]  System Diagnostics & Doctor
   [q]  Exit
 ```
 
@@ -341,12 +343,12 @@ You can use the short alias **`rt`** (or `reducetoken`) anywhere in your termina
 
 | Command (`rt` or `reducetoken`) | Action | Description |
 |---|---|---|
-| `rt` / `rt ui` | **Interactive Terminal UI** | Arrow-key navigation dashboard (`↑/↓` + `Enter`), instant shortcuts |
+| `rt` / `rt ui` | **Interactive Terminal UI** | Full 8-item dashboard (`↑/↓`, `1-8`, `q`) |
 | `rt help [command]` | **CLI Help & Guide** | Full CLI command reference or detailed help for a specific command |
-| `rt web` / `rt html` | **Interactive Web Graph** | Standalone HTML5 Canvas visualizer with anti-collision, filters & drawer |
-| `rt query <symbol>` | **Subgraph Query** | Pinpoints exact file, line number `[Lxx]`, and 1-hop dependencies (~60 tokens) |
+| `rt web` / `rt html` | **Interactive Web Graph** | Standalone HTML5 Canvas visualizer with folder super-nodes, Bezier edges & drawer |
+| `rt query <symbol> [--depth N] [--format fmt]` | **Subgraph Query** | Pinpoints exact file, `[Lxx]` lines, and multi-hop graph (`default`, `ai`, `mermaid`) |
 | `rt graph <symbol>` | **Terminal ASCII Box Graph** | Visualizes 2D callers/callees box diagram directly in terminal |
-| `rt tree [folder]` | **Visual Dependency Tree** | Tree view of files, defined symbols, imports, and callers |
+| `rt tree [folder] [--format fmt]` | **Visual Dependency Tree** | Tree view or `ai` / `mermaid` graph of files, symbols, imports, and callers |
 | `rt update` | **Incremental Sync (<50ms)** | Fast delta check; only re-indexes files modified since last scan |
 | `rt init [--clean]` | **Initialize Repository** | Sets up `.codegraph/` and generates AI rule files |
 | `rt init --force` | **Full Cache Rebuild** | Wipes cache and forces a complete re-scan of every file from scratch |
@@ -382,8 +384,9 @@ ReduceToken includes a built-in MCP server for native integration with MCP-compa
 
 ### Exposed MCP Tools
 * `get_architecture_map`: Returns the high-level system structure.
-* `query_symbol`: Returns the compact Subgraph DSL for any symbol or file.
-* `get_session_context`: Returns project conventions and architectural decisions.
+* `query_code_graph`: Returns the compact Subgraph DSL, multi-hop AI graph (`format="ai"`, `depth=2`), or `mermaid` diagram for any symbol or file.
+* `get_session_memory`: Returns project conventions and architectural decisions.
+* `add_memory_decision`: Records a new architectural decision or convention into `.codegraph/session_context.md`.
 
 ---
 

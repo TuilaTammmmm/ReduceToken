@@ -27,30 +27,25 @@ CURSOR_RULES = """# ReduceToken - Cursor Rules
 CLAUDE_INSTRUCTION = """# Claude Code - Token Saving Guidelines
 - Repository architecture map: `.codegraph/architecture_map.md`
 - Project memory & agreed decisions: `.codegraph/session_context.md`
-- Use `rt query <symbol>` to find exact definitions and dependencies.
+- Use `rt query <symbol>` (or MCP `query_code_graph`) to find exact definitions, `[Lxx]` line numbers, and dependencies.
+- Use line-bound reading (`StartLine`, `EndLine` around `[Lxx]`) instead of loading entire files.
 - If path aliases (@/*) or monorepo packages are used, check tsconfig.json / package.json to resolve real paths.
 - Do NOT run full-directory recursive scans.
-- Run `rt update` after modifying code to sync the graph.
+- Do NOT spam `rt update` after edits; delta-sync runs automatically on query/commit.
 - If session_context.md exceeds 50 lines, run `rt compact`.
 - Keep chat responses concise; output targeted diffs instead of re-printing full files.
 """
 
 AGENTS_INSTRUCTION = """# Agent Guidelines (Antigravity & OpenCode)
-## Token Optimization & Code Knowledge Graph (100% Autonomous)
-- **First Step**: Always consult `.codegraph/architecture_map.md` and `.codegraph/session_context.md` to understand module overview and past architectural decisions without wasting tokens.
-- **Targeted Lookup & Fast Reading**:
-  * Run `rt query <keyword_or_symbol>` (or MCP `query_code_graph`) to get the exact subgraph (`TARGET FILE`, line numbers `[Lxx]`, dependencies, callers).
-  * **Line-Bound Reading**: Use `read_file(Path, StartLine, EndLine)` to read ONLY the target 20-50 lines around `[Lxx]`. NEVER read the entire file if you only need one function or class.
-- **Import Aliases & Monorepo**: When navigating virtual aliases (`@/*`, `~/*`, `workspace:*`), inspect `tsconfig.json` (`paths`) or `package.json` workspaces to resolve real paths instead of full-directory searches.
-- **Zero Full-Scan**: Never run commands that list or read all files across the repository (`ls -R`, `find`, recursive glob).
-- **Autonomous Silent Maintenance (Zero User Effort)**:
-  * Do NOT spam `rt update` after every micro-edit. Delta sync runs automatically on next query or commit.
-  * When you make an important technical decision or convention, automatically record it in `.codegraph/session_context.md`.
-  * If `.codegraph/session_context.md` exceeds 50 lines (or ~500 tokens), automatically run `rt compact` to maintain token budget.
-- **Chat Token Minimization**:
-  * Keep responses concise and focused. Do not repeat full files or long logs.
-  * Point directly to file line ranges with `file://` links and targeted diffs.
-  * All persistent project state lives in `.codegraph/session_context.md`, so even in fresh chat tabs you pick up context in < 150 tokens.
+## Mandatory Token-Saving Protocol (ReduceToken)
+When `.codegraph/` exists in the workspace (or before exploring any codebase):
+1. **Mandatory First Step**: Read `.codegraph/architecture_map.md` and `.codegraph/session_context.md` FIRST via `read_file` before any search or file read.
+2. **Graph Before Grep/Read**: NEVER brute-force search (`grep`, `rg`, `ls -R`, `find`, `Get-ChildItem -Recurse`) or read whole files to find symbols. Run `rt query <symbol> --depth 2 --format ai` (or MCP `query_code_graph` with `project_dir`) FIRST to get `TARGET FILE`, `[Lxx]` line numbers, callers, and dependencies.
+3. **Strict Line-Bound Reading**: Use `read_file(Path, StartLine, EndLine)` to read ONLY 20–50 lines around `[Lxx]`. Inspect 1-hop `IMPORTS` / `IMPORTED BY` only when needed.
+4. **Autonomous Silent Maintenance**:
+   * Do NOT run `rt update` after edits (delta-sync runs automatically on next query/commit).
+   * Record key architectural decisions in `.codegraph/session_context.md` (or via `add_memory_decision`), and run `rt compact` if it exceeds 50 lines.
+5. **Minimal Output**: Keep replies concise with `file://` links and targeted diffs; never dump full files.
 """
 
 
@@ -62,6 +57,7 @@ class AgentAdapterManager:
         """Check if ReduceToken plugin is already installed globally."""
         home = Path.home()
         candidates = [
+            home / ".reducetoken" / "skills" / "reduce-token",
             home / ".gemini" / "config" / "plugins" / "reduce-token",
             home / ".agents" / "skills" / "reduce-token",
             home / ".config" / "opencode" / "skills" / "reduce-token",
@@ -373,6 +369,17 @@ class GlobalAdapterManager:
         (rules_dir / "token-saver.md").write_text(AGENTS_INSTRUCTION, encoding="utf-8")
         return str(skill_dir)
 
+    def setup_global_bundle(self) -> str:
+        """Store the canonical global ReduceToken bundle in a single ~/.reducetoken/ folder."""
+        self.config_dir.mkdir(parents=True, exist_ok=True)
+        self.copy_skill_bundle(self.config_dir / "skills" / "reduce-token")
+        rules_dir = self.config_dir / "rules"
+        rules_dir.mkdir(parents=True, exist_ok=True)
+        (rules_dir / "AGENTS.md").write_text(AGENTS_INSTRUCTION, encoding="utf-8")
+        if not self.config_file.is_file():
+            self.save_config(self.get_config())
+        return str(self.config_dir)
+
     def setup_all_global(
         self,
         only: Optional[List[str]] = None,
@@ -382,6 +389,10 @@ class GlobalAdapterManager:
         results = {}
         only_set = {self.normalize_name(x) for x in only} if only else None
         skip_set = {self.normalize_name(x) for x in skip} if skip else set()
+        detected_envs = self.detect_environments()
+
+        # Always maintain one canonical global folder (~/.reducetoken/)
+        results["ReduceToken Core (~/.reducetoken)"] = self.setup_global_bundle()
 
         adapters = [
             ("gemini", "Google Antigravity", self.setup_gemini),
@@ -397,6 +408,10 @@ class GlobalAdapterManager:
                 continue
             if only_set is not None and key not in only_set:
                 results[display_name] = "Skipped (not in --only list)"
+                continue
+            # Never scatter new directories in $HOME for AI tools not installed on this machine
+            if only_set is None and not detected_envs.get(key, {}).get("detected", False):
+                results[display_name] = "Skipped (not detected on system)"
                 continue
             if respect_config and not self.is_adapter_enabled(key):
                 results[display_name] = "Skipped (disabled in config: ~/.reducetoken/config.json)"

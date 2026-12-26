@@ -43,7 +43,7 @@ Detected AI environments on your system:
   [A] Install for ALL agents (Recommended)
   [Q] Cancel
 ```
-*(Mẹo: Bạn có thể gõ `rt install --global` để tự động cấu hình cho toàn bộ AI mà không cần hỏi lại).*
+*(Mẹo: Bạn có thể gõ `rt install --global` để cài đặt gói chuẩn vào `~/.reducetoken/` và chỉ đồng bộ cho những AI Agent thực sự được phát hiện trên máy — tuyệt đối không tự tạo thêm thư mục rác cho các công cụ bạn không cài).*
 
 ---
 
@@ -120,18 +120,19 @@ rt adapters sync                    # Đồng bộ ngay lập tức cho tất c�
 
 ### 1. Web Graph tương tác trên trình duyệt (`rt web` / `rt html`)
 Khởi chạy bảng đồ thị trực quan HTML5 Canvas độc lập, hiệu năng cao, zero-CDN:
-* **📁 Gom cụm thư mục (Folder Enclosures)**: Các file được sắp xếp thành bố cục lưới gọn gàng, cách ly chống đè node bên trong các khung viền đứt của thư mục.
+* **📁 Đóng gói thư mục 2D & Thu gọn Super-Node**: Các file được xếp theo thuật toán 2D shelf packing gọn gàng và có thể thu gọn/mở rộng cả thư mục thành một super-node.
 * **✋ Kéo cả thư mục đi tự do**: Nhấn giữ vào Badge thư mục (`📁 folder/ (N files)  ⠿`) hoặc khung folder để di chuyển cả thư mục cùng mọi file bên trong. Không giật, không trôi giạt, không kéo chéo đàn hồi.
+* **⚡ Kết xuất theo nhu cầu & Physics Auto-Sleep**: Đường nối cong Bezier mượt mà cùng cơ chế tự ngủ vật lý khi đứng yên để tiết kiệm CPU.
 * **🛡️ Vòng đệm bảo vệ node (Node Space)**: Thanh trượt khoảng cách (30px–240px) tạo một vòng bảo vệ vô hình quanh từng node, ngăn các node đè dính lên nhau.
 * **🎨 Bảng màu nhận diện đa ngôn ngữ**: Nhận diện và gán màu riêng biệt cho Python, JavaScript, TypeScript, Rust, Go, HTML, CSS, Markdown, JSON, YAML, v.v.
 * **★ Điểm nút chiến lược (God Nodes)**: Nổi bật các module trọng yếu đóng vai trò trung tâm kiến trúc với vầng hào quang phát sáng.
-* **📑 Thanh xem định nghĩa Symbol (Sidebar Drawer)**: Click vào node bất kỳ để xem tóm tắt docstring, danh sách caller, dependency và số dòng định nghĩa `[Lxx]`. Cuộn chuột xem symbol definitions được cô lập, không bao giờ làm phóng to/thu nhỏ đồ thị.
+* **📑 Sidebar an toàn XSS, Chu kỳ tìm kiếm & Điều khiển Zoom**: Click vào node để xem docstring, caller, dependency và số dòng `[Lxx]`; chuyển nhanh giữa các kết quả tìm kiếm và zoom mượt mà.
 * **⌨ Phím tắt bàn phím**: `Esc` (Đóng bảng/modal), `/` hoặc `f` (Tìm kiếm), `Space` (Tạm dừng/tiếp tục vật lý), `r` (Reset camera), `c` (Bật/tắt cụm thư mục), `i` (Ẩn/hiện file cô lập), `?` (Mở bảng phím tắt).
 
 ### 2. Giao diện dòng lệnh tương tác (`rt` / `rt ui`)
 Dashboard điều khiển con trỏ kiểu OpenCode ngay trong terminal:
-* Điều hướng bằng phím mũi tên (`↑/↓` hoặc `j/k`), hỗ trợ phím số nhanh `1-7`, `0` để thoát.
-* Tìm kiếm Subgraph, vẽ sơ đồ hộp ASCII Box 2 chiều, kiểm tra sức khỏe hệ thống (Doctor), xem và nén bộ nhớ.
+* Điều hướng bằng phím mũi tên (`↑/↓` hoặc `j/k`), hỗ trợ phím số nhanh `1-8`, `q` để thoát.
+* Đầy đủ tính năng: Mở Web Graph, Tìm kiếm Subgraph (Visual Box / AI Graph / Mermaid), Cây phụ thuộc, Kiến trúc & God Nodes, Bộ nhớ phiên, Đồng bộ gia tăng, Xây dựng lại toàn bộ và Kiểm tra hệ thống (Doctor).
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
@@ -139,15 +140,16 @@ Dashboard điều khiển con trỏ kiểu OpenCode ngay trong terminal:
 └──────────────────────────────────────────────────────────────────────────────────────┘
  [ Files: 45 | Symbols: 201 | God Nodes: 7 | Memory: 9 decisions ]
 
-Use [↑/↓] or [1-7] to navigate, [Enter] to select, [q] to exit:
+Use [↑/↓] or [1-8] to navigate, [Enter] to select, [q] to exit:
 
-❯ [1]  Search & Draw Subgraph      (Interactive file / symbol query)
-  [2]  Visual Dependency Tree      (Full project hierarchical dependency tree)
-  [3]  Open Interactive Web Graph  (Standalone HTML5 Canvas in browser)
-  [4]  Architecture & God Nodes    (Chokepoint modules & entry points)
-  [5]  Session Memory & Decisions  (View conventions & architectural agreements)
-  [6]  System Doctor & AI Plugins  (Integrity check & AI agent statuses)
-  [7]  Clean Cache & Rebuild       (Wipe cache and re-index whole repo)
+❯ [1]  Open Web Graph in Browser
+  [2]  Search & Subgraph Explorer
+  [3]  Visual Dependency Tree
+  [4]  Architecture Map & God Nodes
+  [5]  Session Memory & Decisions
+  [6]  Update / Sync Graph (Incremental)
+  [7]  Clean Cache & Rebuild (Full)
+  [8]  System Diagnostics & Doctor
   [q]  Exit
 ```
 
@@ -366,12 +368,12 @@ Bạn có thể sử dụng alias ngắn **`rt`** (hoặc `reducetoken`) ở b�
 
 | Câu lệnh (`rt` hoặc `reducetoken`) | Hành động | Giải thích chi tiết |
 |---|---|---|
-| `rt` / `rt ui` | **Giao diện dòng lệnh tương tác (TUI Dashboard)** | Điều hướng phím mũi tên kiểu OpenCode (`↑/↓` + `Enter`), phím tắt số `1-8` |
+| `rt` / `rt ui` | **Giao diện dòng lệnh tương tác (TUI Dashboard)** | Dashboard đầy đủ 8 mục (`↑/↓`, phím tắt `1-8`, `q`) |
 | `rt help [câu_lệnh]` | **Hướng dẫn & tra cứu lệnh CLI** | Hiển thị bảng tra cứu toàn diện hoặc hướng dẫn chi tiết từng lệnh |
-| `rt web` / `rt html` | **Mở Web Graph tương tác trên trình duyệt** | Canvas HTML5 tự thân, nhóm thư mục, chống đè node, bộ lọc cô lập |
-| `rt query <symbol>` | **Truy vấn Subgraph DSL** | Định vị chính xác file, số dòng `[Lxx]` và liên kết 1-hop (~60 tokens) |
+| `rt web` / `rt html` | **Mở Web Graph tương tác trên trình duyệt** | Canvas HTML5 tự thân, thu gọn folder super-node, đường nối Bezier, điều khiển zoom |
+| `rt query <symbol> [--depth N] [--format fmt]` | **Truy vấn Subgraph DSL / AI / Mermaid** | Định vị chính xác file, `[Lxx]` và đồ thị đa bước (`default`, `ai`, `mermaid`) |
 | `rt graph <symbol>` | **Vẽ đồ thị ASCII Box trên terminal** | Vẽ sơ đồ khối hộp 2 chiều Callers và Dependencies trực tiếp trong terminal |
-| `rt tree [thư_mục]` | **Vẽ cây quan hệ phụ thuộc (Tree View)** | Cây thư mục biểu diễn symbol định nghĩa, chiều import và chiều được gọi |
+| `rt tree [thư_mục] [--format fmt]` | **Vẽ cây quan hệ phụ thuộc (Tree View)** | Cây thư mục hoặc đồ thị `ai` / `mermaid` biểu diễn symbol và quan hệ phụ thuộc |
 | `rt update` | **Đồng bộ gia tăng (<50ms)** | Quét nhanh delta cache; chỉ phân tích lại các file vừa thay đổi từ lần quét trước |
 | `rt init [--clean]` | **Khởi tạo đồ thị trong dự án** | Quét dự án, tạo thư mục `.codegraph/` và sinh các file quy tắc cho AI |
 | `rt init --force` | **Xây dựng lại toàn bộ (Full Rebuild)** | Xóa sạch cache và quét lại toàn bộ 100% dự án từ đầu |
@@ -407,7 +409,7 @@ ReduceToken tích hợp sẵn một MCP Server hiệu năng cao để kết nố
 
 ### Các công cụ MCP cung cấp:
 * `get_architecture_map`: Trả về cấu trúc tổng thể và các điểm khởi chạy của dự án.
-* `query_code_graph`: Trả về khối Subgraph DSL siêu gọn cho bất kỳ symbol hoặc đường dẫn file nào.
+* `query_code_graph`: Trả về khối Subgraph DSL siêu gọn, đồ thị đa bước cho AI (`format="ai"`, `depth=2`), hoặc sơ đồ `mermaid` cho bất kỳ symbol hoặc đường dẫn file nào.
 * `get_session_memory`: Đọc các quy ước và quyết định kiến trúc từ `session_context.md`.
 * `add_memory_decision`: Ghi nhớ quyết định hoặc quy ước mới trực tiếp vào bộ nhớ dự án.
 

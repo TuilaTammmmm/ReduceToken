@@ -142,9 +142,101 @@ class TestGraphAndCache(unittest.TestCase):
             self.assertIn("Hệ thống quản lý kho dược phẩm", sym_content)
             self.assertNotIn("\\u1ec6", sym_content)
 
-            graph_content = graph_file.read_text(encoding="utf-8")
+            graph_content = graph_content = graph_file.read_text(encoding="utf-8")
             self.assertIn("HỆ THỐNG QUẢN LÝ KHO DƯỢC PHẨM", graph_content)
             self.assertNotIn("\\u1ec6", graph_content)
+
+    def test_get_subgraph_multihop_and_cycle(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            graph = CodeGraph(Path(tmp_dir))
+            # Cycle: a.py -> b.py -> c.py -> a.py
+            graph.add_analysis("a.py", FileAnalysis(
+                file_path="a.py", language="python",
+                imports=[ImportInfo(source="b", symbols=[], is_relative=False)],
+                symbols=[SymbolInfo(name="func_a", kind="function", line=5)]
+            ))
+            graph.add_analysis("b.py", FileAnalysis(
+                file_path="b.py", language="python",
+                imports=[ImportInfo(source="c", symbols=[], is_relative=False)],
+                symbols=[SymbolInfo(name="func_b", kind="function", line=10)]
+            ))
+            graph.add_analysis("c.py", FileAnalysis(
+                file_path="c.py", language="python",
+                imports=[ImportInfo(source="a", symbols=[], is_relative=False)],
+                symbols=[SymbolInfo(name="func_c", kind="function", line=15)]
+            ))
+            graph.build()
+
+            sub = graph.get_subgraph("func_a", depth=2)
+            self.assertEqual(sub["target_file"], "a.py")
+            self.assertEqual(sub["depth"], 2)
+            node_files = {n["file"] for n in sub["nodes"]}
+            self.assertEqual(node_files, {"a.py", "b.py", "c.py"})
+            self.assertIn(("a.py", "b.py"), sub["edges"])
+            self.assertIn(("b.py", "c.py"), sub["edges"])
+            self.assertIn(("c.py", "a.py"), sub["edges"])
+
+    def test_get_subgraph_miss(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            graph = CodeGraph(Path(tmp_dir))
+            graph.build()
+            sub = graph.get_subgraph("nonexistent_symbol", depth=2)
+            self.assertIsNone(sub["target_file"])
+            self.assertEqual(sub["nodes"], [])
+            self.assertEqual(sub["edges"], [])
+
+    def test_get_repo_subgraph_filter(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            graph = CodeGraph(Path(tmp_dir))
+            graph.add_analysis("src/api.py", FileAnalysis(file_path="src/api.py", language="python"))
+            graph.add_analysis("tests/test_api.py", FileAnalysis(file_path="tests/test_api.py", language="python"))
+            graph.build()
+            sub = graph.get_repo_subgraph(filter_dir="src")
+            self.assertEqual([n["file"] for n in sub["nodes"]], ["src/api.py"])
+
+    def test_format_ai_graph_compact_no_ansi(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            graph = CodeGraph(Path(tmp_dir))
+            graph.add_analysis("a.py", FileAnalysis(
+                file_path="a.py", language="python",
+                imports=[ImportInfo(source="b", symbols=[], is_relative=False)],
+                symbols=[SymbolInfo(name="run_a", kind="function", line=3)]
+            ))
+            graph.add_analysis("b.py", FileAnalysis(
+                file_path="b.py", language="python",
+                symbols=[SymbolInfo(name="helper_b", kind="function", line=8)]
+            ))
+            graph.build()
+            sub = graph.get_subgraph("run_a", depth=2)
+            out = Generator.format_ai_graph(sub)
+            self.assertIn("ROOT: a.py", out)
+            self.assertIn("NODES:", out)
+            self.assertIn("EDGES:", out)
+            self.assertIn("n0->n1", out)
+            self.assertNotIn("\033", out)
+            self.assertNotIn("... and", out)
+
+    def test_format_ai_graph_miss(self):
+        out = Generator.format_ai_graph({"query": "missing", "target_file": None, "nodes": [], "edges": [], "matched_files": []})
+        self.assertTrue(out.startswith("NO_MATCH:"))
+        self.assertNotIn("\033", out)
+
+    def test_format_mermaid_sanitizes_ids(self):
+        sub = {
+            "query": "api",
+            "target_file": "src/@core/my-api.ts",
+            "nodes": [
+                {"file": "src/@core/my-api.ts", "role": "ROOT|GOD", "hop": 0, "symbols": []},
+                {"file": "src/util file.ts", "role": "", "hop": 1, "symbols": []},
+            ],
+            "edges": [("src/@core/my-api.ts", "src/util file.ts")],
+            "matched_files": []
+        }
+        mmd = Generator.format_mermaid(sub)
+        self.assertTrue(mmd.startswith("graph LR"))
+        self.assertIn("src__core_my_api_ts", mmd)
+        self.assertIn("src_util_file_ts", mmd)
+        self.assertIn("src__core_my_api_ts --> src_util_file_ts", mmd)
 
 
 if __name__ == "__main__":

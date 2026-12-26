@@ -97,6 +97,22 @@
       "exports": []
     },
     {
+      "id": "docs/superpowers/plans/2026-12-01-graph-visualization-and-skill.md",
+      "type": "file",
+      "language": "markdown",
+      "summary": "",
+      "symbols_count": 0,
+      "exports": []
+    },
+    {
+      "id": "docs/superpowers/specs/2026-12-01-graph-visualization-and-skill-design.md",
+      "type": "file",
+      "language": "markdown",
+      "summary": "",
+      "symbols_count": 0,
+      "exports": []
+    },
+    {
       "id": "plugins/reduce-token/mcp_config.json",
       "type": "file",
       "language": "json",
@@ -173,7 +189,7 @@
       "type": "file",
       "language": "python",
       "summary": "",
-      "symbols_count": 27,
+      "symbols_count": 28,
       "exports": [
         "AgentAdapterManager",
         "__init__",
@@ -201,6 +217,7 @@
         "setup_claude",
         "setup_opencode",
         "setup_agents_standard",
+        "setup_global_bundle",
         "setup_all_global"
       ]
     },
@@ -259,7 +276,7 @@
       "type": "file",
       "language": "python",
       "summary": "",
-      "symbols_count": 9,
+      "symbols_count": 12,
       "exports": [
         "Generator",
         "__init__",
@@ -269,7 +286,10 @@
         "file_sort_key",
         "write_graph_json",
         "write_symbols_json",
-        "format_agent_dsl"
+        "format_agent_dsl",
+        "format_ai_graph",
+        "format_mermaid",
+        "sanitize_id"
       ]
     },
     {
@@ -277,7 +297,7 @@
       "type": "file",
       "language": "python",
       "summary": "",
-      "symbols_count": 10,
+      "symbols_count": 13,
       "exports": [
         "CodeGraph",
         "__init__",
@@ -286,6 +306,9 @@
         "build",
         "_resolve_import",
         "query",
+        "_build_node_entry",
+        "get_subgraph",
+        "get_repo_subgraph",
         "get_god_nodes",
         "get_overview_stats",
         "to_dict"
@@ -434,8 +457,9 @@
       "type": "file",
       "language": "python",
       "summary": "",
-      "symbols_count": 4,
+      "symbols_count": 5,
       "exports": [
+        "_safe_json_for_html",
         "generate_web_graph_html",
         "find_chrome_binary",
         "launch_browser",
@@ -455,13 +479,15 @@
       "type": "file",
       "language": "python",
       "summary": "",
-      "symbols_count": 5,
+      "symbols_count": 7,
       "exports": [
         "TestAgentAdapters",
         "test_clean_mode_no_files",
         "test_cursor_modern_encapsulation",
         "test_agents_standard_hidden_encapsulation",
-        "test_legacy_root_rules"
+        "test_legacy_root_rules",
+        "test_skill_files_synced_and_concise",
+        "test_global_install_no_folder_scatter_for_undetected_tools"
       ]
     },
     {
@@ -469,10 +495,11 @@
       "type": "file",
       "language": "python",
       "summary": "",
-      "symbols_count": 2,
+      "symbols_count": 3,
       "exports": [
         "TestCliCommands",
-        "test_cli_query_and_graph"
+        "test_cli_query_and_graph",
+        "test_cli_and_mcp_ai_mermaid_formats"
       ]
     },
     {
@@ -480,14 +507,20 @@
       "type": "file",
       "language": "python",
       "summary": "",
-      "symbols_count": 6,
+      "symbols_count": 12,
       "exports": [
         "TestGraphAndCache",
         "test_graph_resolution_and_query",
         "test_cache_incremental",
         "test_path_alias_resolution",
         "test_git_head_tracking",
-        "test_utf8_preservation_in_json"
+        "test_utf8_preservation_in_json",
+        "test_get_subgraph_multihop_and_cycle",
+        "test_get_subgraph_miss",
+        "test_get_repo_subgraph_filter",
+        "test_format_ai_graph_compact_no_ansi",
+        "test_format_ai_graph_miss",
+        "test_format_mermaid_sanitizes_ids"
       ]
     },
     {
@@ -509,12 +542,13 @@
       "type": "file",
       "language": "python",
       "summary": "",
-      "symbols_count": 4,
+      "symbols_count": 5,
       "exports": [
         "TestTuiAndVisualizer",
         "test_draw_subgraph",
         "test_draw_dependency_tree",
-        "test_draw_architecture_and_doctor"
+        "test_draw_architecture_and_doctor",
+        "test_streamlined_terminal_menu"
       ]
     },
     {
@@ -522,11 +556,12 @@
       "type": "file",
       "language": "python",
       "summary": "",
-      "symbols_count": 3,
+      "symbols_count": 4,
       "exports": [
         "TestWebVisualizerAndGodNodes",
         "test_god_nodes_calculation",
-        "test_generate_web_graph_html"
+        "test_generate_web_graph_html",
+        "test_safe_html_escaping_for_script_tag"
       ]
     }
   ],
@@ -538,27 +573,22 @@
     },
     {
       "source": "reducetoken/cli.py",
+      "target": "reducetoken/mcp_server.py",
+      "relation": "imports"
+    },
+    {
+      "source": "reducetoken/cli.py",
+      "target": "reducetoken/parsers/generic_parser.py",
+      "relation": "imports"
+    },
+    {
+      "source": "reducetoken/cli.py",
       "target": "reducetoken/scanner.py",
       "relation": "imports"
     },
     {
       "source": "reducetoken/cli.py",
-      "target": "reducetoken/memory.py",
-      "relation": "imports"
-    },
-    {
-      "source": "reducetoken/cli.py",
-      "target": "reducetoken/agent_adapters.py",
-      "relation": "imports"
-    },
-    {
-      "source": "reducetoken/cli.py",
-      "target": "reducetoken/graph.py",
-      "relation": "imports"
-    },
-    {
-      "source": "reducetoken/cli.py",
-      "target": "reducetoken/cache.py",
+      "target": "reducetoken/parsers/python_parser.py",
       "relation": "imports"
     },
     {
@@ -573,7 +603,17 @@
     },
     {
       "source": "reducetoken/cli.py",
-      "target": "reducetoken/mcp_server.py",
+      "target": "reducetoken/graph.py",
+      "relation": "imports"
+    },
+    {
+      "source": "reducetoken/cli.py",
+      "target": "reducetoken/parsers/js_ts_parser.py",
+      "relation": "imports"
+    },
+    {
+      "source": "reducetoken/cli.py",
+      "target": "reducetoken/cache.py",
       "relation": "imports"
     },
     {
@@ -583,17 +623,12 @@
     },
     {
       "source": "reducetoken/cli.py",
-      "target": "reducetoken/parsers/python_parser.py",
+      "target": "reducetoken/memory.py",
       "relation": "imports"
     },
     {
       "source": "reducetoken/cli.py",
-      "target": "reducetoken/parsers/generic_parser.py",
-      "relation": "imports"
-    },
-    {
-      "source": "reducetoken/cli.py",
-      "target": "reducetoken/parsers/js_ts_parser.py",
+      "target": "reducetoken/agent_adapters.py",
       "relation": "imports"
     },
     {
@@ -613,27 +648,12 @@
     },
     {
       "source": "reducetoken/mcp_server.py",
+      "target": "reducetoken/parsers/generic_parser.py",
+      "relation": "imports"
+    },
+    {
+      "source": "reducetoken/mcp_server.py",
       "target": "reducetoken/scanner.py",
-      "relation": "imports"
-    },
-    {
-      "source": "reducetoken/mcp_server.py",
-      "target": "reducetoken/memory.py",
-      "relation": "imports"
-    },
-    {
-      "source": "reducetoken/mcp_server.py",
-      "target": "reducetoken/graph.py",
-      "relation": "imports"
-    },
-    {
-      "source": "reducetoken/mcp_server.py",
-      "target": "reducetoken/cache.py",
-      "relation": "imports"
-    },
-    {
-      "source": "reducetoken/mcp_server.py",
-      "target": "reducetoken/generator.py",
       "relation": "imports"
     },
     {
@@ -643,7 +663,12 @@
     },
     {
       "source": "reducetoken/mcp_server.py",
-      "target": "reducetoken/parsers/generic_parser.py",
+      "target": "reducetoken/generator.py",
+      "relation": "imports"
+    },
+    {
+      "source": "reducetoken/mcp_server.py",
+      "target": "reducetoken/graph.py",
       "relation": "imports"
     },
     {
@@ -652,23 +677,18 @@
       "relation": "imports"
     },
     {
-      "source": "reducetoken/tui.py",
+      "source": "reducetoken/mcp_server.py",
+      "target": "reducetoken/cache.py",
+      "relation": "imports"
+    },
+    {
+      "source": "reducetoken/mcp_server.py",
       "target": "reducetoken/memory.py",
       "relation": "imports"
     },
     {
       "source": "reducetoken/tui.py",
       "target": "reducetoken/cli.py",
-      "relation": "imports"
-    },
-    {
-      "source": "reducetoken/tui.py",
-      "target": "reducetoken/graph.py",
-      "relation": "imports"
-    },
-    {
-      "source": "reducetoken/tui.py",
-      "target": "reducetoken/agent_adapters.py",
       "relation": "imports"
     },
     {
@@ -682,13 +702,28 @@
       "relation": "imports"
     },
     {
-      "source": "reducetoken/web_visualizer.py",
-      "target": "reducetoken/scanner.py",
+      "source": "reducetoken/tui.py",
+      "target": "reducetoken/graph.py",
+      "relation": "imports"
+    },
+    {
+      "source": "reducetoken/tui.py",
+      "target": "reducetoken/memory.py",
+      "relation": "imports"
+    },
+    {
+      "source": "reducetoken/tui.py",
+      "target": "reducetoken/agent_adapters.py",
       "relation": "imports"
     },
     {
       "source": "reducetoken/web_visualizer.py",
       "target": "reducetoken/cli.py",
+      "relation": "imports"
+    },
+    {
+      "source": "reducetoken/web_visualizer.py",
+      "target": "reducetoken/scanner.py",
       "relation": "imports"
     },
     {
@@ -718,12 +753,22 @@
     },
     {
       "source": "tests/test_cli.py",
+      "target": "reducetoken/mcp_server.py",
+      "relation": "imports"
+    },
+    {
+      "source": "tests/test_cli.py",
       "target": "reducetoken/cli.py",
       "relation": "imports"
     },
     {
       "source": "tests/test_cli.py",
       "target": "reducetoken/memory.py",
+      "relation": "imports"
+    },
+    {
+      "source": "tests/test_graph.py",
+      "target": "reducetoken/cache.py",
       "relation": "imports"
     },
     {
@@ -742,16 +787,6 @@
       "relation": "imports"
     },
     {
-      "source": "tests/test_graph.py",
-      "target": "reducetoken/cache.py",
-      "relation": "imports"
-    },
-    {
-      "source": "tests/test_parsers.py",
-      "target": "reducetoken/parsers/js_ts_parser.py",
-      "relation": "imports"
-    },
-    {
       "source": "tests/test_parsers.py",
       "target": "reducetoken/parsers/python_parser.py",
       "relation": "imports"
@@ -759,6 +794,11 @@
     {
       "source": "tests/test_parsers.py",
       "target": "reducetoken/parsers/generic_parser.py",
+      "relation": "imports"
+    },
+    {
+      "source": "tests/test_parsers.py",
+      "target": "reducetoken/parsers/js_ts_parser.py",
       "relation": "imports"
     },
     {
@@ -793,8 +833,8 @@
     }
   ],
   "stats": {
-    "total_files": 42,
-    "total_symbols": 173,
+    "total_files": 44,
+    "total_symbols": 192,
     "entry_points": [
       "reducetoken/cli.py"
     ],
@@ -837,8 +877,8 @@
         "file": "reducetoken/graph.py",
         "in_degree": 8,
         "out_degree": 1,
-        "symbols_count": 10,
-        "score": 26.0,
+        "symbols_count": 13,
+        "score": 26.3,
         "role": "Foundational Core",
         "blast_radius": "8 callers affected if modified"
       },
@@ -864,8 +904,8 @@
         "file": "reducetoken/web_visualizer.py",
         "in_degree": 4,
         "out_degree": 3,
-        "symbols_count": 4,
-        "score": 15.4,
+        "symbols_count": 5,
+        "score": 15.5,
         "role": "Foundational Core",
         "blast_radius": "4 callers affected if modified"
       },
@@ -873,17 +913,17 @@
         "file": "reducetoken/generator.py",
         "in_degree": 4,
         "out_degree": 2,
-        "symbols_count": 9,
-        "score": 14.9,
+        "symbols_count": 12,
+        "score": 15.2,
         "role": "Foundational Core",
         "blast_radius": "4 callers affected if modified"
       },
       {
-        "file": "reducetoken/tui.py",
+        "file": "reducetoken/mcp_server.py",
         "in_degree": 2,
-        "out_degree": 6,
-        "symbols_count": 23,
-        "score": 14.3,
+        "out_degree": 8,
+        "symbols_count": 8,
+        "score": 14.8,
         "role": "Central Orchestrator",
         "blast_radius": "2 callers affected if modified"
       }

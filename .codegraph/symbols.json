@@ -4,7 +4,7 @@
       "name": "AgentAdapterManager",
       "kind": "class",
       "file": "reducetoken/agent_adapters.py",
-      "line": 57,
+      "line": 58,
       "doc": "",
       "args": [],
       "methods": [
@@ -24,7 +24,7 @@
       "name": "__init__",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 58,
+      "line": 59,
       "doc": "",
       "args": [
         "root_dir"
@@ -35,7 +35,7 @@
       "name": "__init__",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 151,
+      "line": 153,
       "doc": "",
       "args": [
         "home_dir"
@@ -57,7 +57,7 @@
       "name": "__init__",
       "kind": "function",
       "file": "reducetoken/generator.py",
-      "line": 13,
+      "line": 14,
       "doc": "",
       "args": [
         "root_dir",
@@ -123,7 +123,7 @@
       "name": "__init__",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 337,
+      "line": 346,
       "doc": "",
       "args": [
         "root_dir"
@@ -147,7 +147,7 @@
       "name": "is_global_active",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 61,
+      "line": 62,
       "doc": "Check if ReduceToken plugin is already installed globally.",
       "args": [],
       "methods": []
@@ -158,7 +158,7 @@
       "name": "setup_copilot",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 71,
+      "line": 73,
       "doc": "",
       "args": [],
       "methods": []
@@ -169,7 +169,7 @@
       "name": "setup_cursor",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 77,
+      "line": 79,
       "doc": "",
       "args": [
         "modern"
@@ -180,7 +180,7 @@
       "name": "setup_cursor",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 317,
+      "line": 319,
       "doc": "",
       "args": [],
       "methods": []
@@ -191,7 +191,7 @@
       "name": "setup_claude",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 89,
+      "line": 91,
       "doc": "",
       "args": [],
       "methods": []
@@ -200,7 +200,7 @@
       "name": "setup_claude",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 336,
+      "line": 338,
       "doc": "",
       "args": [],
       "methods": []
@@ -211,7 +211,7 @@
       "name": "setup_agents",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 94,
+      "line": 96,
       "doc": "",
       "args": [
         "hidden_only"
@@ -224,7 +224,7 @@
       "name": "setup_all",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 109,
+      "line": 111,
       "doc": "",
       "args": [
         "modern",
@@ -238,7 +238,7 @@
       "name": "setup_by_agent",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 118,
+      "line": 120,
       "doc": "Set up instructions for specific agent or all.",
       "args": [
         "agent",
@@ -252,7 +252,7 @@
       "name": "GlobalAdapterManager",
       "kind": "class",
       "file": "reducetoken/agent_adapters.py",
-      "line": 137,
+      "line": 139,
       "doc": "Installs ReduceToken skills and rules globally across all major AI coding agents.",
       "args": [],
       "methods": [
@@ -272,6 +272,7 @@
         "setup_claude",
         "setup_opencode",
         "setup_agents_standard",
+        "setup_global_bundle",
         "setup_all_global"
       ]
     }
@@ -281,7 +282,7 @@
       "name": "normalize_name",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 157,
+      "line": 159,
       "doc": "",
       "args": [
         "name"
@@ -294,7 +295,7 @@
       "name": "get_config",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 161,
+      "line": 163,
       "doc": "",
       "args": [],
       "methods": []
@@ -305,7 +306,7 @@
       "name": "save_config",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 169,
+      "line": 171,
       "doc": "",
       "args": [
         "cfg"
@@ -318,7 +319,7 @@
       "name": "is_adapter_enabled",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 173,
+      "line": 175,
       "doc": "",
       "args": [
         "key"
@@ -331,7 +332,7 @@
       "name": "set_adapter_status",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 179,
+      "line": 181,
       "doc": "",
       "args": [
         "key",
@@ -345,7 +346,7 @@
       "name": "uninstall_adapter",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 187,
+      "line": 189,
       "doc": "",
       "args": [
         "key"
@@ -358,7 +359,7 @@
       "name": "get_plugin_dir",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 233,
+      "line": 235,
       "doc": "",
       "args": [],
       "methods": []
@@ -369,7 +370,7 @@
       "name": "get_skill_content",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 242,
+      "line": 244,
       "doc": "",
       "args": [],
       "methods": []
@@ -380,7 +381,7 @@
       "name": "detect_environments",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 252,
+      "line": 254,
       "doc": "Detects which AI tools/environments are installed or present on this machine.",
       "args": [],
       "methods": []
@@ -391,7 +392,7 @@
       "name": "copy_skill_bundle",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 288,
+      "line": 290,
       "doc": "Copies SKILL.md and references/ directory to the destination.",
       "args": [
         "dest_skill_dir"
@@ -404,7 +405,7 @@
       "name": "setup_gemini",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 301,
+      "line": 303,
       "doc": "",
       "args": [],
       "methods": []
@@ -415,7 +416,7 @@
       "name": "setup_opencode",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 345,
+      "line": 347,
       "doc": "",
       "args": [],
       "methods": []
@@ -426,8 +427,19 @@
       "name": "setup_agents_standard",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 367,
+      "line": 369,
       "doc": "",
+      "args": [],
+      "methods": []
+    }
+  ],
+  "setup_global_bundle": [
+    {
+      "name": "setup_global_bundle",
+      "kind": "function",
+      "file": "reducetoken/agent_adapters.py",
+      "line": 378,
+      "doc": "Store the canonical global ReduceToken bundle in a single ~/.reducetoken/ folder.",
       "args": [],
       "methods": []
     }
@@ -437,7 +449,7 @@
       "name": "setup_all_global",
       "kind": "function",
       "file": "reducetoken/agent_adapters.py",
-      "line": 376,
+      "line": 389,
       "doc": "",
       "args": [
         "only",
@@ -700,7 +712,7 @@
       "name": "cmd_ui",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 164,
+      "line": 170,
       "doc": "",
       "args": [
         "args"
@@ -713,7 +725,7 @@
       "name": "cmd_tree",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 170,
+      "line": 176,
       "doc": "",
       "args": [
         "args"
@@ -726,7 +738,7 @@
       "name": "cmd_doctor",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 178,
+      "line": 190,
       "doc": "",
       "args": [
         "args"
@@ -739,7 +751,7 @@
       "name": "cmd_web",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 185,
+      "line": 197,
       "doc": "",
       "args": [
         "args"
@@ -752,7 +764,7 @@
       "name": "cmd_overview",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 192,
+      "line": 204,
       "doc": "",
       "args": [
         "args"
@@ -765,7 +777,7 @@
       "name": "cmd_compact",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 201,
+      "line": 213,
       "doc": "",
       "args": [
         "args"
@@ -778,7 +790,7 @@
       "name": "cmd_memory",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 209,
+      "line": 221,
       "doc": "",
       "args": [
         "args"
@@ -791,7 +803,7 @@
       "name": "cmd_git_hook",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 224,
+      "line": 236,
       "doc": "",
       "args": [
         "args"
@@ -804,7 +816,7 @@
       "name": "cmd_install",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 242,
+      "line": 254,
       "doc": "",
       "args": [
         "args"
@@ -817,7 +829,7 @@
       "name": "cmd_help",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 472,
+      "line": 496,
       "doc": "",
       "args": [
         "args"
@@ -830,7 +842,7 @@
       "name": "cmd_adapters",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 484,
+      "line": 508,
       "doc": "",
       "args": [
         "args"
@@ -843,7 +855,7 @@
       "name": "cmd_upgrade",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 543,
+      "line": 567,
       "doc": "",
       "args": [
         "args"
@@ -856,7 +868,7 @@
       "name": "main",
       "kind": "function",
       "file": "reducetoken/cli.py",
-      "line": 575,
+      "line": 599,
       "doc": "",
       "args": [],
       "methods": []
@@ -865,7 +877,7 @@
       "name": "main",
       "kind": "function",
       "file": "reducetoken/mcp_server.py",
-      "line": 204,
+      "line": 212,
       "doc": "",
       "args": [],
       "methods": []
@@ -876,7 +888,7 @@
       "name": "FakeHelpArgs",
       "kind": "class",
       "file": "reducetoken/cli.py",
-      "line": 585,
+      "line": 609,
       "doc": "",
       "args": [],
       "methods": []
@@ -887,7 +899,7 @@
       "name": "Generator",
       "kind": "class",
       "file": "reducetoken/generator.py",
-      "line": 12,
+      "line": 13,
       "doc": "",
       "args": [],
       "methods": [
@@ -897,7 +909,9 @@
         "write_architecture_map",
         "write_graph_json",
         "write_symbols_json",
-        "format_agent_dsl"
+        "format_agent_dsl",
+        "format_ai_graph",
+        "format_mermaid"
       ]
     }
   ],
@@ -906,7 +920,7 @@
       "name": "generate_all",
       "kind": "function",
       "file": "reducetoken/generator.py",
-      "line": 19,
+      "line": 20,
       "doc": "",
       "args": [],
       "methods": []
@@ -917,7 +931,7 @@
       "name": "_get_top_symbols",
       "kind": "function",
       "file": "reducetoken/generator.py",
-      "line": 31,
+      "line": 32,
       "doc": "",
       "args": [
         "analysis"
@@ -930,7 +944,7 @@
       "name": "write_architecture_map",
       "kind": "function",
       "file": "reducetoken/generator.py",
-      "line": 47,
+      "line": 48,
       "doc": "",
       "args": [],
       "methods": []
@@ -941,7 +955,7 @@
       "name": "file_sort_key",
       "kind": "function",
       "file": "reducetoken/generator.py",
-      "line": 86,
+      "line": 87,
       "doc": "",
       "args": [
         "file_path"
@@ -954,7 +968,7 @@
       "name": "write_graph_json",
       "kind": "function",
       "file": "reducetoken/generator.py",
-      "line": 119,
+      "line": 120,
       "doc": "",
       "args": [],
       "methods": []
@@ -965,7 +979,7 @@
       "name": "write_symbols_json",
       "kind": "function",
       "file": "reducetoken/generator.py",
-      "line": 126,
+      "line": 127,
       "doc": "",
       "args": [],
       "methods": []
@@ -976,10 +990,49 @@
       "name": "format_agent_dsl",
       "kind": "function",
       "file": "reducetoken/generator.py",
-      "line": 133,
+      "line": 134,
       "doc": "Format subgraph query result as ultra-compact text (~50-80 tokens).",
       "args": [
         "query_result"
+      ],
+      "methods": []
+    }
+  ],
+  "format_ai_graph": [
+    {
+      "name": "format_ai_graph",
+      "kind": "function",
+      "file": "reducetoken/generator.py",
+      "line": 180,
+      "doc": "Format multi-hop subgraph as ultra-compact, zero-ANSI text for AI.",
+      "args": [
+        "subgraph_data"
+      ],
+      "methods": []
+    }
+  ],
+  "format_mermaid": [
+    {
+      "name": "format_mermaid",
+      "kind": "function",
+      "file": "reducetoken/generator.py",
+      "line": 217,
+      "doc": "Format subgraph as a clean Mermaid graph LR diagram.",
+      "args": [
+        "subgraph_data"
+      ],
+      "methods": []
+    }
+  ],
+  "sanitize_id": [
+    {
+      "name": "sanitize_id",
+      "kind": "function",
+      "file": "reducetoken/generator.py",
+      "line": 224,
+      "doc": "",
+      "args": [
+        "fpath"
       ],
       "methods": []
     }
@@ -999,6 +1052,9 @@
         "build",
         "_resolve_import",
         "query",
+        "_build_node_entry",
+        "get_subgraph",
+        "get_repo_subgraph",
         "get_god_nodes",
         "get_overview_stats",
         "to_dict"
@@ -1069,12 +1125,55 @@
       "methods": []
     }
   ],
+  "_build_node_entry": [
+    {
+      "name": "_build_node_entry",
+      "kind": "function",
+      "file": "reducetoken/graph.py",
+      "line": 192,
+      "doc": "Build a compact node metadata dict for subgraph output.",
+      "args": [
+        "file_path",
+        "hop",
+        "target_file",
+        "god_files"
+      ],
+      "methods": []
+    }
+  ],
+  "get_subgraph": [
+    {
+      "name": "get_subgraph",
+      "kind": "function",
+      "file": "reducetoken/graph.py",
+      "line": 208,
+      "doc": "Traverse up to `depth` hops in both directions from the matched target file.",
+      "args": [
+        "query_str",
+        "depth"
+      ],
+      "methods": []
+    }
+  ],
+  "get_repo_subgraph": [
+    {
+      "name": "get_repo_subgraph",
+      "kind": "function",
+      "file": "reducetoken/graph.py",
+      "line": 255,
+      "doc": "Return full or directory-filtered connected graph in the same subgraph structure.",
+      "args": [
+        "filter_dir"
+      ],
+      "methods": []
+    }
+  ],
   "get_god_nodes": [
     {
       "name": "get_god_nodes",
       "kind": "function",
       "file": "reducetoken/graph.py",
-      "line": 192,
+      "line": 286,
       "doc": "Identify critical 'God Nodes' / architectural chokepoints with highest centrality.",
       "args": [
         "top_k"
@@ -1087,7 +1186,7 @@
       "name": "get_overview_stats",
       "kind": "function",
       "file": "reducetoken/graph.py",
-      "line": 216,
+      "line": 310,
       "doc": "Rank central files and entry points for the high-level architecture map.",
       "args": [],
       "methods": []
@@ -1098,7 +1197,7 @@
       "name": "to_dict",
       "kind": "function",
       "file": "reducetoken/graph.py",
-      "line": 244,
+      "line": 338,
       "doc": "Serialize full graph.",
       "args": [],
       "methods": []
@@ -1152,7 +1251,9 @@
       "line": 64,
       "doc": "",
       "args": [
-        "query"
+        "query",
+        "depth",
+        "fmt"
       ],
       "methods": []
     }
@@ -1162,7 +1263,7 @@
       "name": "handle_request",
       "kind": "function",
       "file": "reducetoken/mcp_server.py",
-      "line": 70,
+      "line": 74,
       "doc": "",
       "args": [
         "request"
@@ -1175,7 +1276,7 @@
       "name": "run_stdio",
       "kind": "function",
       "file": "reducetoken/mcp_server.py",
-      "line": 183,
+      "line": 191,
       "doc": "",
       "args": [],
       "methods": []
@@ -1418,7 +1519,7 @@
       "name": "draw_dependency_tree",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 170,
+      "line": 178,
       "doc": "Render a hierarchical tree of files with their dependency connections.",
       "args": [
         "graph",
@@ -1432,7 +1533,7 @@
       "name": "draw_architecture_overview",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 236,
+      "line": 246,
       "doc": "Render high-level architecture overview, God Nodes, and Centrality Network.",
       "args": [
         "graph"
@@ -1445,7 +1546,7 @@
       "name": "draw_doctor",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 274,
+      "line": 287,
       "doc": "Health-check project status, Git hook, AI integrations, and token savings.",
       "args": [
         "root_dir",
@@ -1459,7 +1560,7 @@
       "name": "TerminalUI",
       "kind": "class",
       "file": "reducetoken/tui.py",
-      "line": 322,
+      "line": 335,
       "doc": "Interactive OpenCode-style Terminal Dashboard for ReduceToken.",
       "args": [],
       "methods": [
@@ -1485,7 +1586,7 @@
       "name": "clear",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 345,
+      "line": 354,
       "doc": "",
       "args": [],
       "methods": []
@@ -1496,7 +1597,7 @@
       "name": "print_header",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 348,
+      "line": 357,
       "doc": "",
       "args": [],
       "methods": []
@@ -1507,7 +1608,7 @@
       "name": "build_dashboard_str",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 367,
+      "line": 376,
       "doc": "",
       "args": [],
       "methods": []
@@ -1518,7 +1619,7 @@
       "name": "run",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 404,
+      "line": 413,
       "doc": "",
       "args": [],
       "methods": []
@@ -1529,7 +1630,7 @@
       "name": "_dispatch_choice",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 462,
+      "line": 471,
       "doc": "",
       "args": [
         "key"
@@ -1542,7 +1643,7 @@
       "name": "_handle_sync",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 480,
+      "line": 481,
       "doc": "",
       "args": [],
       "methods": []
@@ -1553,7 +1654,7 @@
       "name": "_handle_query",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 488,
+      "line": 495,
       "doc": "",
       "args": [],
       "methods": []
@@ -1564,7 +1665,7 @@
       "name": "_handle_tree",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 507,
+      "line": 514,
       "doc": "",
       "args": [],
       "methods": []
@@ -1575,7 +1676,7 @@
       "name": "_handle_web",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 521,
+      "line": 528,
       "doc": "",
       "args": [],
       "methods": []
@@ -1586,7 +1687,7 @@
       "name": "_handle_architecture",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 533,
+      "line": 540,
       "doc": "",
       "args": [],
       "methods": []
@@ -1597,7 +1698,7 @@
       "name": "_handle_memory",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 540,
+      "line": 547,
       "doc": "",
       "args": [],
       "methods": []
@@ -1608,7 +1709,7 @@
       "name": "_handle_doctor",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 580,
+      "line": 587,
       "doc": "",
       "args": [],
       "methods": []
@@ -1619,9 +1720,22 @@
       "name": "_handle_clean",
       "kind": "function",
       "file": "reducetoken/tui.py",
-      "line": 587,
+      "line": 594,
       "doc": "",
       "args": [],
+      "methods": []
+    }
+  ],
+  "_safe_json_for_html": [
+    {
+      "name": "_safe_json_for_html",
+      "kind": "function",
+      "file": "reducetoken/web_visualizer.py",
+      "line": 41,
+      "doc": "Serialize JSON safely for inline <script> tags without breaking on </script>.",
+      "args": [
+        "data"
+      ],
       "methods": []
     }
   ],
@@ -1630,7 +1744,7 @@
       "name": "generate_web_graph_html",
       "kind": "function",
       "file": "reducetoken/web_visualizer.py",
-      "line": 41,
+      "line": 46,
       "doc": "Generate an advanced standalone, zero-CDN HTML5 Canvas Interactive Graph.",
       "args": [
         "graph",
@@ -1644,7 +1758,7 @@
       "name": "find_chrome_binary",
       "kind": "function",
       "file": "reducetoken/web_visualizer.py",
-      "line": 1470,
+      "line": 2676,
       "doc": "Find Google Chrome executable across platforms.",
       "args": [],
       "methods": []
@@ -1655,7 +1769,7 @@
       "name": "launch_browser",
       "kind": "function",
       "file": "reducetoken/web_visualizer.py",
-      "line": 1494,
+      "line": 2700,
       "doc": "Directly launch Google Chrome (or system default browser) and bring it to foreground.",
       "args": [
         "target_path"
@@ -1668,7 +1782,7 @@
       "name": "open_web_graph",
       "kind": "function",
       "file": "reducetoken/web_visualizer.py",
-      "line": 1546,
+      "line": 2749,
       "doc": "Regenerate latest Web Graph HTML and immediately open it in default browser.",
       "args": [
         "root_dir"
@@ -1917,7 +2031,9 @@
         "test_clean_mode_no_files",
         "test_cursor_modern_encapsulation",
         "test_agents_standard_hidden_encapsulation",
-        "test_legacy_root_rules"
+        "test_legacy_root_rules",
+        "test_skill_files_synced_and_concise",
+        "test_global_install_no_folder_scatter_for_undetected_tools"
       ]
     }
   ],
@@ -1965,16 +2081,39 @@
       "methods": []
     }
   ],
+  "test_skill_files_synced_and_concise": [
+    {
+      "name": "test_skill_files_synced_and_concise",
+      "kind": "function",
+      "file": "tests/test_adapters.py",
+      "line": 47,
+      "doc": "",
+      "args": [],
+      "methods": []
+    }
+  ],
+  "test_global_install_no_folder_scatter_for_undetected_tools": [
+    {
+      "name": "test_global_install_no_folder_scatter_for_undetected_tools",
+      "kind": "function",
+      "file": "tests/test_adapters.py",
+      "line": 59,
+      "doc": "",
+      "args": [],
+      "methods": []
+    }
+  ],
   "testclicommands": [
     {
       "name": "TestCliCommands",
       "kind": "class",
       "file": "tests/test_cli.py",
-      "line": 12,
+      "line": 13,
       "doc": "",
       "args": [],
       "methods": [
-        "test_cli_query_and_graph"
+        "test_cli_query_and_graph",
+        "test_cli_and_mcp_ai_mermaid_formats"
       ]
     }
   ],
@@ -1983,7 +2122,18 @@
       "name": "test_cli_query_and_graph",
       "kind": "function",
       "file": "tests/test_cli.py",
-      "line": 13,
+      "line": 14,
+      "doc": "",
+      "args": [],
+      "methods": []
+    }
+  ],
+  "test_cli_and_mcp_ai_mermaid_formats": [
+    {
+      "name": "test_cli_and_mcp_ai_mermaid_formats",
+      "kind": "function",
+      "file": "tests/test_cli.py",
+      "line": 75,
       "doc": "",
       "args": [],
       "methods": []
@@ -2002,7 +2152,13 @@
         "test_cache_incremental",
         "test_path_alias_resolution",
         "test_git_head_tracking",
-        "test_utf8_preservation_in_json"
+        "test_utf8_preservation_in_json",
+        "test_get_subgraph_multihop_and_cycle",
+        "test_get_subgraph_miss",
+        "test_get_repo_subgraph_filter",
+        "test_format_ai_graph_compact_no_ansi",
+        "test_format_ai_graph_miss",
+        "test_format_mermaid_sanitizes_ids"
       ]
     }
   ],
@@ -2056,6 +2212,72 @@
       "kind": "function",
       "file": "tests/test_graph.py",
       "line": 123,
+      "doc": "",
+      "args": [],
+      "methods": []
+    }
+  ],
+  "test_get_subgraph_multihop_and_cycle": [
+    {
+      "name": "test_get_subgraph_multihop_and_cycle",
+      "kind": "function",
+      "file": "tests/test_graph.py",
+      "line": 149,
+      "doc": "",
+      "args": [],
+      "methods": []
+    }
+  ],
+  "test_get_subgraph_miss": [
+    {
+      "name": "test_get_subgraph_miss",
+      "kind": "function",
+      "file": "tests/test_graph.py",
+      "line": 179,
+      "doc": "",
+      "args": [],
+      "methods": []
+    }
+  ],
+  "test_get_repo_subgraph_filter": [
+    {
+      "name": "test_get_repo_subgraph_filter",
+      "kind": "function",
+      "file": "tests/test_graph.py",
+      "line": 188,
+      "doc": "",
+      "args": [],
+      "methods": []
+    }
+  ],
+  "test_format_ai_graph_compact_no_ansi": [
+    {
+      "name": "test_format_ai_graph_compact_no_ansi",
+      "kind": "function",
+      "file": "tests/test_graph.py",
+      "line": 197,
+      "doc": "",
+      "args": [],
+      "methods": []
+    }
+  ],
+  "test_format_ai_graph_miss": [
+    {
+      "name": "test_format_ai_graph_miss",
+      "kind": "function",
+      "file": "tests/test_graph.py",
+      "line": 219,
+      "doc": "",
+      "args": [],
+      "methods": []
+    }
+  ],
+  "test_format_mermaid_sanitizes_ids": [
+    {
+      "name": "test_format_mermaid_sanitizes_ids",
+      "kind": "function",
+      "file": "tests/test_graph.py",
+      "line": 224,
       "doc": "",
       "args": [],
       "methods": []
@@ -2132,7 +2354,8 @@
       "methods": [
         "test_draw_subgraph",
         "test_draw_dependency_tree",
-        "test_draw_architecture_and_doctor"
+        "test_draw_architecture_and_doctor",
+        "test_streamlined_terminal_menu"
       ]
     }
   ],
@@ -2152,7 +2375,7 @@
       "name": "test_draw_dependency_tree",
       "kind": "function",
       "file": "tests/test_tui.py",
-      "line": 33,
+      "line": 49,
       "doc": "",
       "args": [],
       "methods": []
@@ -2163,7 +2386,18 @@
       "name": "test_draw_architecture_and_doctor",
       "kind": "function",
       "file": "tests/test_tui.py",
-      "line": 54,
+      "line": 70,
+      "doc": "",
+      "args": [],
+      "methods": []
+    }
+  ],
+  "test_streamlined_terminal_menu": [
+    {
+      "name": "test_streamlined_terminal_menu",
+      "kind": "function",
+      "file": "tests/test_tui.py",
+      "line": 86,
       "doc": "",
       "args": [],
       "methods": []
@@ -2179,7 +2413,8 @@
       "args": [],
       "methods": [
         "test_god_nodes_calculation",
-        "test_generate_web_graph_html"
+        "test_generate_web_graph_html",
+        "test_safe_html_escaping_for_script_tag"
       ]
     }
   ],
@@ -2200,6 +2435,17 @@
       "kind": "function",
       "file": "tests/test_web_visualizer.py",
       "line": 52,
+      "doc": "",
+      "args": [],
+      "methods": []
+    }
+  ],
+  "test_safe_html_escaping_for_script_tag": [
+    {
+      "name": "test_safe_html_escaping_for_script_tag",
+      "kind": "function",
+      "file": "tests/test_web_visualizer.py",
+      "line": 102,
       "doc": "",
       "args": [],
       "methods": []

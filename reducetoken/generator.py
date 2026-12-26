@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from typing import Dict, Any, List
 from reducetoken.graph import CodeGraph
@@ -173,4 +174,76 @@ class Generator:
 
         lines.append(f"RECOMMENDED ACTION: Read only '{target}'. Do NOT read entire directory.")
         lines.append("==============================================")
+        return "\n".join(lines)
+
+    @staticmethod
+    def format_ai_graph(subgraph_data: Dict[str, Any]) -> str:
+        """Format multi-hop subgraph as ultra-compact, zero-ANSI text for AI."""
+        target = subgraph_data.get("target_file")
+        nodes = subgraph_data.get("nodes", [])
+        edges = subgraph_data.get("edges", [])
+        if not target or not nodes:
+            matched = ", ".join(subgraph_data.get("matched_files", [])[:5]) or "none"
+            return f"NO_MATCH: query={subgraph_data.get('query', '')} | candidates={matched}"
+
+        id_map: Dict[str, str] = {}
+        node_lines: List[str] = []
+        root_role = ""
+        for idx, node in enumerate(nodes):
+            nid = f"n{idx}"
+            fpath = node["file"]
+            id_map[fpath] = nid
+            role = node.get("role", "")
+            if fpath == target:
+                root_role = f" [{role}]" if role else ""
+            # Only include symbol bounds on ROOT (hop==0) or GOD nodes to minimize tokens
+            show_syms = (node.get("hop", 0) == 0) or ("GOD" in role)
+            syms = node.get("symbols", [])[:(4 if node.get("hop", 0) == 0 else 2)] if show_syms else []
+            sym_str = ",".join(f"{s['name']}:L{s['line']}" for s in syms)
+            role_tag = f"[{role}]" if role else ""
+            sym_part = f" ({sym_str})" if sym_str else ""
+            node_lines.append(f"{nid}:{fpath}{role_tag}{sym_part}")
+
+        edge_strs = [f"{id_map[src]}->{id_map[dst]}" for src, dst in edges if src in id_map and dst in id_map]
+        lines = [
+            f"ROOT: {target}{root_role}",
+            "NODES:",
+            *node_lines,
+            "EDGES: " + (", ".join(edge_strs) if edge_strs else "none")
+        ]
+        return "\n".join(lines)
+
+    @staticmethod
+    def format_mermaid(subgraph_data: Dict[str, Any]) -> str:
+        """Format subgraph as a clean Mermaid graph LR diagram."""
+        nodes = subgraph_data.get("nodes", [])
+        edges = subgraph_data.get("edges", [])
+        if not nodes:
+            return f"%% No match for '{subgraph_data.get('query', '')}'"
+
+        def sanitize_id(fpath: str) -> str:
+            cleaned = re.sub(r"[^a-zA-Z0-9_]", "_", fpath)
+            return f"f_{cleaned}" if cleaned and cleaned[0].isdigit() else cleaned
+
+        lines = ["graph LR"]
+        id_map: Dict[str, str] = {}
+        for node in nodes:
+            fpath = node["file"]
+            mid = sanitize_id(fpath)
+            id_map[fpath] = mid
+            label = Path(fpath).name
+            role = node.get("role", "")
+            if "ROOT" in role:
+                lines.append(f'  {mid}["{label}"]:::rootNode')
+            elif "GOD" in role:
+                lines.append(f'  {mid}["{label}"]:::godNode')
+            else:
+                lines.append(f'  {mid}["{label}"]')
+
+        for src, dst in edges:
+            if src in id_map and dst in id_map:
+                lines.append(f"  {id_map[src]} --> {id_map[dst]}")
+
+        lines.append("  classDef rootNode fill:#bae6fd,stroke:#0284c7,stroke-width:2px,color:#0f172a;")
+        lines.append("  classDef godNode fill:#fef08a,stroke:#ca8a04,stroke-width:2px,color:#111;")
         return "\n".join(lines)

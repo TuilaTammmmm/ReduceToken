@@ -1,6 +1,6 @@
 # Agent DSL Specification & Subgraph Output
 
-The query tool (`query_code_graph` via MCP or `rt query` via CLI) returns an ultra-compact context block (~60 tokens):
+## 1. Default 1-Hop Subgraph (`format="default"`)
 
 ```text
 === REDUCETOKEN SUBGRAPH (Compact Context) ===
@@ -12,16 +12,16 @@ RECOMMENDED ACTION: Read only 'src/auth/jwt.py'. Do NOT read entire directory.
 ==============================================
 ```
 
-## How to Act on Results
+## 2. Multi-Hop AI Graph (`format="ai", depth=2`)
 
-1. **Target File Inspection**:
-   - Inspect ONLY the file indicated in `TARGET FILE`.
-   - Never open sibling or adjacent files unless explicitly requested.
+Zero ANSI, zero emoji, and no edge truncation. Uses short node IDs (`n0..nK`):
 
-2. **Line Bounds Optimization**:
-   - Extract the line numbers from `[Lxx]` (e.g. `[L42]`).
-   - Call `read_file` with `StartLine` and `EndLine` bounded to that specific function or class (e.g., `StartLine=42, EndLine=75`).
-   - This saves 90%+ tokens compared to loading the entire 500-line file.
+```text
+ROOT: src/auth/jwt.py [ROOT|GOD]
+NODES: n0:src/auth/jwt.py[ROOT|GOD] (AuthManager:L12,verify_token:L42) | n1:src/config.py (load_cfg:L5) | n2:src/api/middleware.py[ENTRY] (auth_guard:L18)
+EDGES: n0->n1, n2->n0
+```
 
-3. **1-Hop Neighbor Inspection**:
-   - If caller context or interface contracts are required, inspect ONLY the files explicitly listed in `IMPORTS` (dependencies) or `IMPORTED BY` (callers).
+## 3. Mermaid Output (`format="mermaid"`)
+
+Generates a `graph LR` block with sanitized node IDs ready to render in chat for the user.
